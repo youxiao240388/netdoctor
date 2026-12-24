@@ -1,9 +1,9 @@
 [package]
 name = "netdoctor"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.88"
-description = "面向网络工程师和运维的排障工具箱：分层体检、连续探测、DNS、HTTPS 证书，一键出中文结论与 Markdown 报告"
+description = "面向网络工程师和运维的 Windows 优先排障工具箱：可视化操作台 + CLI，分层体检、Ping、TCP、DNS、HTTPS 证书与 Markdown 报告"
 license = "MIT"
 repository = "https://github.com/youxiao240388/netdoctor"
 readme = "README.md"
@@ -13,7 +13,9 @@ anyhow = "1.0"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 clap = { version = "4.6", features = ["derive"] }
 comfy-table = "8.0"
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "system_fonts", "clipboard", "links"] }
 hickory-resolver = { version = "0.26", default-features = false, features = ["system-config", "tokio"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "charset"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-native-certs = "0.8"

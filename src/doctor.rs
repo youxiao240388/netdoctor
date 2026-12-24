@@ -75,6 +75,21 @@ fn unique(items: impl Iterator<Item = String>) -> Vec<String> {
 
 pub async fn run(args: &DoctorArgs) -> Result<u8> {
     setup_console_utf8();
+    let mut report = diagnose(args).await?;
+    if let Some(path) = &args.report {
+        write_report(path, &report, args.port, args.count, args.timeout_ms)?;
+        report.report_file = Some(path.to_string_lossy().to_string());
+    }
+    if args.json {
+        println!("{}", serde_json::to_string_pretty(&report)?);
+    } else {
+        print_human(&report);
+    }
+    Ok(if report.status == Status::Fail { 1 } else { 0 })
+}
+
+/// 运行分层体检并返回结构化报告（不打印、不写文件）。CLI 和 GUI 共用。
+pub async fn diagnose(args: &DoctorArgs) -> Result<DoctorReport> {
     let started_at: DateTime<Local> = Local::now();
     let target = args.target.trim().to_string();
     let count = args.count.max(1);
@@ -226,7 +241,9 @@ pub async fn run(args: &DoctorArgs) -> Result<u8> {
                 "HTTPS 探测",
                 "DNS 解析失败，跳过 HTTPS 探测",
             ));
-            return finish(args, &target, count, timeout_ms, started_at, steps);
+            return Ok(finish(
+                &target, args.port, count, timeout_ms, started_at, steps,
+            ));
         }
     };
 
@@ -368,7 +385,9 @@ pub async fn run(args: &DoctorArgs) -> Result<u8> {
             "HTTPS 探测",
             "TCP 端口不可达，跳过 HTTPS 探测",
         ));
-        return finish(args, &target, count, timeout_ms, started_at, steps);
+        return Ok(finish(
+            &target, args.port, count, timeout_ms, started_at, steps,
+        ));
     }
 
     // ---------- 5. HTTPS 探测 ----------
@@ -452,7 +471,9 @@ pub async fn run(args: &DoctorArgs) -> Result<u8> {
         }
     }
 
-    finish(args, &target, count, timeout_ms, started_at, steps)
+    Ok(finish(
+        &target, args.port, count, timeout_ms, started_at, steps,
+    ))
 }
 
 fn first_error(error: &Option<String>) -> String {
@@ -514,17 +535,16 @@ fn conclusion(steps: &[Step], target: &str, port: u16) -> String {
 }
 
 fn finish(
-    args: &DoctorArgs,
     target: &str,
+    port: u16,
     count: u32,
     timeout_ms: u64,
     started_at: DateTime<Local>,
     steps: Vec<Step>,
-) -> Result<u8> {
+) -> DoctorReport {
     let status = overall_status(&steps);
-    let exit_code = if status == Status::Fail { 1 } else { 0 };
-    let text = conclusion(&steps, target, args.port);
-    let mut report = DoctorReport {
+    let text = conclusion(&steps, target, port);
+    DoctorReport {
         tool: "netdoctor".to_string(),
         version: env!("CARGO_PKG_VERSION").to_string(),
         started_at: started_at.to_rfc3339_opts(SecondsFormat::Secs, true),
@@ -534,26 +554,14 @@ fn finish(
             .unwrap_or_else(|_| "unknown".to_string()),
         os: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
         target: target.to_string(),
-        port: args.port,
+        port,
         count,
         timeout_ms,
         status,
         conclusion: text,
         steps,
         report_file: None,
-    };
-
-    if let Some(path) = &args.report {
-        write_report(path, &report, args.port, count, timeout_ms)?;
-        report.report_file = Some(path.to_string_lossy().to_string());
     }
-
-    if args.json {
-        println!("{}", serde_json::to_string_pretty(&report)?);
-    } else {
-        print_human(&report);
-    }
-    Ok(exit_code)
 }
 
 fn print_human(report: &DoctorReport) {
@@ -592,7 +600,7 @@ fn print_human(report: &DoctorReport) {
     }
 }
 
-fn write_report(
+pub fn write_report(
     path: &Path,
     report: &DoctorReport,
     port: u16,

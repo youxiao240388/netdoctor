@@ -1,10 +1,12 @@
 # netdoctor · 网络医生
 
-**面向网络工程师和运维的 Windows 优先排障工具箱：一条命令分层体检，结论先行，留证据。**
+**面向网络工程师和运维的 Windows 优先排障工具箱：桌面可视化操作台 + 命令行，一条命令分层体检，结论先行，留证据。**
 
 `netdoctor doctor example.com` 会依次检查：本机网卡/网关 → DNS → ICMP → TCP 443 → HTTPS/TLS，输出中文结论，并可导出带时间戳、复现命令和原始结构数据的 Markdown 报告。
 
-> 当前版本 **v0.1.0**，Windows 10/11 x64 优先。v0.1 的 ICMP/网卡功能仅支持 Windows；Linux/macOS 支持计划在后续版本加入。
+**v0.2 起主界面是桌面客户端**（Rust + egui）：双击 exe 打开可视化操作台，左侧切换「一键体检 / Ping 探测 / 端口探测 / DNS 查询 / HTTPS 证书 / 本机网络 / 报告记录」，结果带统计卡片、时延柱状图和中文结论，可以一键导出 Markdown 报告。原来的 CLI 子命令完整保留（探针代码与 GUI 完全共用），供脚本与自动化使用。
+
+> 当前版本 **v0.2.0**，Windows 10/11 x64 优先。桌面客户端、ICMP、网卡功能仅支持 Windows；Linux/macOS 支持计划在后续版本加入。
 >
 > 只读诊断：不改系统网络配置、不做端口扫描、不抓包、不上传任何数据。
 
@@ -20,10 +22,34 @@ netdoctor 先把最小闭环做出来：
 - **结论 + 证据**：首行中文结论，详情表格，`--report` 生成 Markdown 证据报告（时间、版本、命令、结构数据）。
 - **Windows 免管理员**：ICMP 用系统 `IcmpSendEcho` API（`winping-rs`），不需要 Npcap、不需要管理员权限；TLS/DNS/HTTP 全部用 Rust 库，无 OpenSSL 依赖。
 - **可脚本化**：所有命令支持 `--json`，退出码固定，适合批处理或接入工单。
+- **桌面可视化操作台（v0.2 新增）**：不用记命令；表单输入、点按钮，实时看结论、表格和图表，一键导出报告。界面与 CLI 使用同一套探针。
+
+## 桌面客户端（可视化操作台）
+
+解压 Release 压缩包后，**双击 `netdoctor.exe`**（不带参数）就会打开「netdoctor · 网络医生」可视化窗口；也可以在终端里运行 `netdoctor gui`。窗口里有 8 个页面：
+
+- **一键体检**：填目标 + 端口 + 次数，点击「开始体检」。结果先给「正常 / 注意 / 异常」结论和一句话摘要，下面逐项列出本机网络、DNS、ICMP、TCP、HTTPS 的详细结果；每项可展开查看原始 JSON。完成后点「导出 Markdown 报告」保存到 `%USERPROFILE%\Documents\netdoctor\reports\`，点「打开报告目录」直接打开文件夹。
+- **Ping 探测**：输入主机、次数、超时、间隔、地址族；结果有统计卡片、逐次 RTT 柱状图和逐次表格。
+- **端口探测**：TCP 端口连通性；同样有成功率、握手时延统计和柱状图。
+- **DNS 查询**：选择记录类型（A/AAAA/CNAME/MX/TXT/NS/SOA/PTR），可留空服务器使用系统 DNS；结果显示服务器、耗时和记录值。
+- **HTTPS 证书**：输入 URL 或主机名；显示状态码、耗时、TLS 校验结果，以及证书主体、颁发者、有效期、剩余天数（快过期/已过期会高亮）和 SAN。
+- **本机网络**：活动网卡、IPv4/IPv6、子网、网关、DNS、MAC；可刷新。
+- **报告记录**：列出已经导出的报告，点击可应用内预览、打开所在文件夹。
+- **关于**：版本、边界与仓库链接。
+
+![一键体检 - 注意（证书快到期的提醒）](docs/screenshots/v0.2.0-doctor.png)
+
+![Ping 探测 - 统计卡片、RTT 柱状图与逐次采样](docs/screenshots/v0.2.0-ping.png)
+
+![HTTPS 证书 - 状态、校验结果与证书详情](docs/screenshots/v0.2.0-https.png)
+
+更多截图见 [docs/screenshots](docs/screenshots)（Ping、端口、DNS、HTTPS、一键体检）。
+
+> GUI 里的探测也是**直连、不走系统代理**；`doctor` 仍按 HTTPS 443 设计，测数据库等非 HTTPS 端口请用「端口探测」。
 
 ## 安装
 
-从 [Releases](https://github.com/youxiao240388/netdoctor/releases) 下载 `netdoctor-x86_64-pc-windows-msvc.zip`，解压后把 `netdoctor.exe` 所在目录加入 PATH：
+从 [Releases](https://github.com/youxiao240388/netdoctor/releases) 下载 `netdoctor-x86_64-pc-windows-msvc.zip`，解压后**双击 `netdoctor.exe` 就是可视化客户端**。如果要在命令行里随手使用 `netdoctor`，再把解压目录加入 PATH：
 
 ```powershell
 Expand-Archive .\netdoctor-x86_64-pc-windows-msvc.zip -DestinationPath .\netdoctor
@@ -40,7 +66,7 @@ netdoctor --version
 Get-FileHash .\netdoctor-x86_64-pc-windows-msvc.zip -Algorithm SHA256
 ```
 
-v0.1 的 exe 未做代码签名，首次运行可能看到 SmartScreen「未知发布者」提示；请先核对 SHA-256。若提示缺少 `VCRUNTIME140.dll`，安装微软的 [Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe)。
+v0.2.0 的 exe 未做代码签名，首次运行可能看到 SmartScreen「未知发布者」提示；请先核对 SHA-256。若提示缺少 `VCRUNTIME140.dll`，安装微软的 [Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe)。
 
 也欢迎从源码构建（需要 Rust 1.88+）：
 
@@ -52,6 +78,9 @@ cargo build --release
 ```
 
 ## 快速开始
+
+桌面客户端：双击 `netdoctor.exe`；或在终端输入 `netdoctor gui`。  
+命令行（与 GUI 等价）：
 
 ```powershell
 # 一键分层体检（最常用）
@@ -87,6 +116,7 @@ netdoctor iface
 
 | 命令 | 作用 | 关键参数 |
 | --- | --- | --- |
+| `gui` | 打开可视化操作台（不带参数启动时默认进入） | — |
 | `doctor <target>` | 一键分层体检，可生成 Markdown 报告 | `--port 443`、`-n/--count 3`、`--timeout-ms 2000`、`--report FILE.md`、`--json` |
 | `ping <host>` | ICMP 连续探测，统计 min/avg/max、丢包、抖动 | `-c/--count 4`、`--timeout-ms 1000`、`--interval-ms 300`、`-4`、`-6`、`--json` |
 | `tcp <host> <port>` | TCP 端口连通性与握手时延 | `-c/--count 4`、`--timeout-ms 2000`、`--interval-ms 300`、`-4`、`-6`、`--json` |
@@ -150,15 +180,16 @@ netdoctor iface
 
 查看示例（示意数据）：[docs/example-report.md](docs/example-report.md)。
 
-## 已知限制（v0.1.0）
+## 已知限制（v0.2.0）
 
-- **Windows 优先**：`ping` 与 `iface` 在 v0.1 仅支持 Windows；`dns`/`tcp`/`https`/`doctor` 的核心路径也按 Windows 验证。Linux/macOS 未测试、未发布。
+- **Windows 优先**：桌面操作台（`gui`）、`ping` 与 `iface` 仅支持 Windows；`dns`/`tcp`/`https`/`doctor` 的核心路径也按 Windows 验证。Linux/macOS 未测试、未发布。
 - **需要 Rust 1.88+**（hickory-dns 的要求），开发机实测 1.101。
-- 不做 traceroute/MTR（Windows 免管理员方案未验证，放到后续版本评估）；不做 TUI、GUI、守护进程、历史趋势。
+- 不做 traceroute/MTR（Windows 免管理员方案未验证，放到后续版本评估）；不做 TUI、Web 界面、守护进程、历史趋势。桌面 GUI 就是上面的可视化操作台。
 - 不做端口扫描（只测试你显式指定的单个 `host:port`），不做抓包、不修改系统配置、不做弱口令/爆破。
 - `dns --server` 只支持单个 IPv4/IPv6 地址，暂无多 DNS 对比、DoH/DoT。
 - HTTPS 暂不支持自定义代理、自签证书跳过校验、客户端证书；默认按 URL 请求一次（最多跟随 8 次重定向）。
-- 只有中文输出；JSON 字段名是英文。v0.1 只发 Windows x64 MSVC 包。
+- GUI 为深色主题、中文界面；报告默认保存到 `%USERPROFILE%\Documents\netdoctor\reports`（可用「打开报告目录」查看）。
+- 只有中文输出；JSON 字段名是英文。v0.2 只发 Windows x64 MSVC 包。
 - 报告里只有观测结果，不是法律/合规意义上的第三方网络鉴定。
 
 ## 开发（VS Code）
@@ -185,6 +216,7 @@ src/
   main.rs     入口、tokio runtime、rustls provider
   cli.rs      clap 子命令与参数
   commands.rs 子命令分发
+  gui.rs      egui/eframe 可视化操作台（后台线程跑探针，channel 回传结果）
   doctor.rs   分层体检、结论、Markdown 报告
   ping.rs …   ping / tcp / dns / https / local 各探针
   stats.rs    时延/抖动统计
@@ -196,7 +228,7 @@ tests/cli_smoke.rs  黑盒 CLI 测试
 
 - 每个交付版本一个独立 Git tag + GitHub Release，历史版本永久保留、可单独下载。
 - 按用户约定：**新增核心功能升「大版本」（MINOR），优化/修复升「小版本」（PATCH）**；1.0 起视为稳定契约。
-- 当前：v0.1.0（首个 MVP）。之后可能的方向（不代表承诺）：多 DNS 对比、traceroute/MTR、代理环境感知、Linux 支持。见 [CHANGELOG.md](CHANGELOG.md)。
+- 当前：v0.2.0（桌面可视化操作台）。之前：v0.1.0（CLI 首个 MVP）。之后可能的方向（不代表承诺）：多 DNS 对比、traceroute/MTR、代理环境感知、Linux 支持。见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可
 

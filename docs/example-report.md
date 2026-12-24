@@ -3,7 +3,7 @@
 > 这是**示意报告**：主机名、IP、域名和数值均已替换为占位数据，用来说明 `netdoctor doctor <target> --report FILE.md` 的产出结构。真实报告由程序生成。
 
 - 生成时间：2026-12-24T21:30:00+08:00
-- 工具版本：netdoctor 0.1.0
+- 工具版本：netdoctor 0.2.0
 - 本机：WORKSTATION · windows x86_64
 - 目标：example.com:443
 - 复现命令：`netdoctor doctor example.com --port 443 --count 3 --timeout-ms 2000`

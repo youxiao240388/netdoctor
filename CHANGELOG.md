@@ -2,6 +2,40 @@
 
 所有重要变更都记录在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本遵循语义化版本思路：新增核心功能升 MINOR（本项目的「大版本」），优化/修复升 PATCH（「小版本」），破坏性变更才升 MAJOR。
 
+## [0.2.0] - 2026-12-24
+
+**桌面可视化操作台**（`netdoctor` 客户端）。Windows 10/11 x64。
+
+### 新增
+
+- **桌面客户端 / 可视化操作台**（基于纯 Rust 的 `eframe`/`egui`）：
+  - 不带参数双击 `netdoctor.exe` 直接打开 GUI；命令行可用 `netdoctor gui`（`netdoctor` 无参数同样进入）。
+  - 左侧 8 个页面：**一键体检、Ping 探测、端口探测、DNS 查询、HTTPS 证书、本机网络、报告记录、关于**。
+  - 探测在后台线程运行（自有 tokio current_thread runtime），界面不卡；结果通过 channel 回传并重绘。
+  - **一键体检**：中文结论条 + 逐项结果卡片 + 状态标签 + 可展开详情 + 「查看 JSON 原始数据 / 复制 JSON」；「导出 Markdown 报告」保存到 `%USERPROFILE%\Documents\netdoctor\reports\`；「打开报告目录」。
+  - **Ping / 端口**：统计卡片、连续时延柱状图（带平均值参考线）、逐次结果表。
+  - **DNS / HTTPS**：记录列表；TLS 状态、证书主体/颁发者/有效期/剩余天数/SAN/序列号，证书快到期或已过期会高亮。
+  - **报告记录**：列出已导出的报告、应用内预览、打开所在文件夹。
+  - 深色主题、中文字体自动从系统加载；失败/空输入有中文提示。
+- **JSON 输出**：`doctor --json` 新增 `count`/`timeout_ms` 字段（记录本次体检参数）。
+- 开发辅助：`NETDOCTOR_SCREENSHOT=<png>`（可配合 `NETDOCTOR_SCREENSHOT_TAB`、`NETDOCTOR_SCREENSHOT_TARGET`）用于渲染并保存界面截图（README 的截图即由此生成）。
+
+### 变更
+
+- `netdoctor`（不带参数）从打印帮助改为打开可视化操作台；CLI 用法不变：`netdoctor --help` 仍可查看全部子命令。
+- 重构：`doctor::diagnose` 与 `doctor::write_report` 公开为库函数，GUI 与 CLI 共用同一套探针/报告逻辑。
+- README 增加桌面客户端说明与界面截图；`docs/screenshots/` 增加 6 张 v0.2.0 界面截图。
+
+### 修复
+
+- 无（v0.1.0 的所有探针与测试保持不变并通过）。
+
+### 已知限制
+
+- GUI 仅 Windows 测试并发布；Linux/macOS 未测。
+- GUI 未做系统托盘、开机自启、历史趋势曲线、配置持久化；每次重启应用后输入不会自动记住。
+- 无代码签名；首次运行可能 SmartScreen 提示。
+
 ## [0.1.0] - 2026-12-24
 
 首个可用版本（MVP）。Windows 10/11 x64。

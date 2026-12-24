@@ -27,6 +27,8 @@ pub enum Command {
     Https(HttpsArgs),
     /// 本机网络快照：网卡、地址、网关、DNS
     Iface(IfaceArgs),
+    /// 打开可视化操作台（不带参数启动时默认进入）
+    Gui,
     /// 显示版本信息
     Version,
 }
@@ -102,7 +104,7 @@ pub struct TcpArgs {
     pub json: bool,
 }
 
-#[derive(Clone, Copy, Debug, ValueEnum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub enum DnsType {
     A,
     Aaaa,
