@@ -4,9 +4,9 @@
 
 `netdoctor doctor example.com` 会依次检查：本机网卡/网关 → DNS → ICMP → TCP 443 → HTTPS/TLS，输出中文结论，并可导出带时间戳、复现命令和原始结构数据的 Markdown 报告。
 
-**v0.2 起主界面是桌面客户端**（Rust + egui）：双击 exe 打开可视化操作台，左侧切换「一键体检 / Ping 探测 / 端口探测 / DNS 查询 / HTTPS 证书 / 本机网络 / 报告记录」，结果带统计卡片、时延柱状图和中文结论，可以一键导出 Markdown 报告。原来的 CLI 子命令完整保留（探针代码与 GUI 完全共用），供脚本与自动化使用。
+**v0.2 起主界面是桌面客户端**（Rust + egui，v0.2.1 起改为传统浅色主题：白底黑字）：双击 exe 打开可视化操作台，左侧切换「一键体检 / Ping 探测 / 端口探测 / DNS 查询 / HTTPS 证书 / 本机网络 / 报告记录」，结果带统计卡片、时延柱状图和中文结论，可以一键导出 Markdown 报告。原来的 CLI 子命令完整保留（探针代码与 GUI 完全共用），供脚本与自动化使用。
 
-> 当前版本 **v0.2.0**，Windows 10/11 x64 优先。桌面客户端、ICMP、网卡功能仅支持 Windows；Linux/macOS 支持计划在后续版本加入。
+> 当前版本 **v0.2.1**，Windows 10/11 x64 优先。桌面客户端、ICMP、网卡功能仅支持 Windows；Linux/macOS 支持计划在后续版本加入。
 >
 > 只读诊断：不改系统网络配置、不做端口扫描、不抓包、不上传任何数据。
 
@@ -37,11 +37,11 @@ netdoctor 先把最小闭环做出来：
 - **报告记录**：列出已经导出的报告，点击可应用内预览、打开所在文件夹。
 - **关于**：版本、边界与仓库链接。
 
-![一键体检 - 注意（证书快到期的提醒）](docs/screenshots/v0.2.0-doctor.png)
+![一键体检 - 注意（证书快到期的提醒）](docs/screenshots/v0.2.1-doctor.png)
 
-![Ping 探测 - 统计卡片、RTT 柱状图与逐次采样](docs/screenshots/v0.2.0-ping.png)
+![Ping 探测 - 统计卡片、RTT 柱状图与逐次采样](docs/screenshots/v0.2.1-ping.png)
 
-![HTTPS 证书 - 状态、校验结果与证书详情](docs/screenshots/v0.2.0-https.png)
+![HTTPS 证书 - 状态、校验结果与证书详情](docs/screenshots/v0.2.1-https.png)
 
 更多截图见 [docs/screenshots](docs/screenshots)（Ping、端口、DNS、HTTPS、一键体检）。
 
@@ -66,7 +66,7 @@ netdoctor --version
 Get-FileHash .\netdoctor-x86_64-pc-windows-msvc.zip -Algorithm SHA256
 ```
 
-v0.2.0 的 exe 未做代码签名，首次运行可能看到 SmartScreen「未知发布者」提示；请先核对 SHA-256。若提示缺少 `VCRUNTIME140.dll`，安装微软的 [Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe)。
+v0.2.1 的 exe 未做代码签名，首次运行可能看到 SmartScreen「未知发布者」提示；请先核对 SHA-256。若提示缺少 `VCRUNTIME140.dll`，安装微软的 [Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe)。
 
 也欢迎从源码构建（需要 Rust 1.88+）：
 
@@ -180,7 +180,7 @@ netdoctor iface
 
 查看示例（示意数据）：[docs/example-report.md](docs/example-report.md)。
 
-## 已知限制（v0.2.0）
+## 已知限制（v0.2.1）
 
 - **Windows 优先**：桌面操作台（`gui`）、`ping` 与 `iface` 仅支持 Windows；`dns`/`tcp`/`https`/`doctor` 的核心路径也按 Windows 验证。Linux/macOS 未测试、未发布。
 - **需要 Rust 1.88+**（hickory-dns 的要求），开发机实测 1.101。
@@ -228,7 +228,7 @@ tests/cli_smoke.rs  黑盒 CLI 测试
 
 - 每个交付版本一个独立 Git tag + GitHub Release，历史版本永久保留、可单独下载。
 - 按用户约定：**新增核心功能升「大版本」（MINOR），优化/修复升「小版本」（PATCH）**；1.0 起视为稳定契约。
-- 当前：v0.2.0（桌面可视化操作台）。之前：v0.1.0（CLI 首个 MVP）。之后可能的方向（不代表承诺）：多 DNS 对比、traceroute/MTR、代理环境感知、Linux 支持。见 [CHANGELOG.md](CHANGELOG.md)。
+- 当前：v0.2.1（桌面可视化操作台）。之前：v0.1.0（CLI 首个 MVP）。之后可能的方向（不代表承诺）：多 DNS 对比、traceroute/MTR、代理环境感知、Linux 支持。见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可
 

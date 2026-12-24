@@ -25,19 +25,20 @@ use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
 
 // ---------- 配色 ----------
-const BG: Color32 = Color32::from_rgb(8, 13, 26);
-const SIDEBAR: Color32 = Color32::from_rgb(13, 21, 39);
-const CARD: Color32 = Color32::from_rgb(20, 31, 53);
-const INSET: Color32 = Color32::from_rgb(11, 20, 37);
-const BORDER: Color32 = Color32::from_rgb(43, 59, 86);
-const TEXT: Color32 = Color32::from_rgb(226, 232, 240);
-const MUTED: Color32 = Color32::from_rgb(148, 163, 184);
-const ACCENT: Color32 = Color32::from_rgb(56, 189, 248);
-const ACCENT_SOFT: Color32 = Color32::from_rgb(125, 211, 252);
-const PASS: Color32 = Color32::from_rgb(52, 211, 153);
-const WARN: Color32 = Color32::from_rgb(251, 191, 36);
-const FAIL: Color32 = Color32::from_rgb(248, 113, 113);
-const SKIP: Color32 = Color32::from_rgb(148, 163, 184);
+// 浅色主题：白底黑字，接近传统 Windows 工具。
+const BG: Color32 = Color32::from_rgb(245, 247, 250);
+const SIDEBAR: Color32 = Color32::from_rgb(255, 255, 255);
+const CARD: Color32 = Color32::from_rgb(255, 255, 255);
+const INSET: Color32 = Color32::from_rgb(243, 246, 250);
+const BORDER: Color32 = Color32::from_rgb(210, 218, 228);
+const TEXT: Color32 = Color32::from_rgb(24, 32, 44);
+const MUTED: Color32 = Color32::from_rgb(92, 106, 124);
+const ACCENT: Color32 = Color32::from_rgb(0, 103, 192);
+const ACCENT_SOFT: Color32 = Color32::from_rgb(0, 84, 158);
+const PASS: Color32 = Color32::from_rgb(22, 118, 66);
+const WARN: Color32 = Color32::from_rgb(162, 92, 0);
+const FAIL: Color32 = Color32::from_rgb(190, 38, 38);
+const SKIP: Color32 = Color32::from_rgb(107, 114, 128);
 
 fn status_color(status: Status) -> Color32 {
     match status {
@@ -458,11 +459,7 @@ impl App {
 
         for (tab, label, _) in TABS {
             let selected = self.tab == *tab;
-            let text_color = if selected {
-                Color32::from_rgb(6, 16, 28)
-            } else {
-                TEXT
-            };
+            let text_color = if selected { Color32::WHITE } else { TEXT };
             let fill = if selected {
                 ACCENT
             } else {
@@ -1341,7 +1338,7 @@ impl eframe::App for App {
     }
 
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
-        [8.0 / 255.0, 13.0 / 255.0, 26.0 / 255.0, 1.0]
+        [245.0 / 255.0, 247.0 / 255.0, 250.0 / 255.0, 1.0]
     }
 }
 
@@ -1393,24 +1390,28 @@ pub fn hide_console_if_owned() {}
 
 // ====================== 样式与通用小部件 ======================
 fn setup_style(ctx: &egui::Context) {
-    let mut visuals = egui::Visuals::dark();
+    let mut visuals = egui::Visuals::light();
     visuals.panel_fill = BG;
-    visuals.window_fill = BG;
-    visuals.faint_bg_color = Color32::from_rgb(17, 27, 47);
+    visuals.window_fill = Color32::WHITE;
+    visuals.window_stroke = Stroke::new(1.0, BORDER);
+    visuals.faint_bg_color = Color32::from_rgb(243, 246, 250);
     visuals.extreme_bg_color = INSET;
     visuals.hyperlink_color = ACCENT;
-    visuals.selection.bg_fill = ACCENT.gamma_multiply(0.35);
-    visuals.selection.stroke = Stroke::new(1.0, ACCENT_SOFT);
+    visuals.selection.bg_fill = ACCENT.gamma_multiply(0.25);
+    visuals.selection.stroke = Stroke::new(1.0, ACCENT);
     visuals.widgets.noninteractive.bg_fill = CARD;
     visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, BORDER);
-    visuals.widgets.inactive.bg_fill = Color32::from_rgb(30, 45, 70);
-    visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(30, 45, 70);
+    visuals.widgets.inactive.bg_fill = Color32::from_rgb(244, 247, 250);
+    visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(244, 247, 250);
     visuals.widgets.inactive.fg_stroke = Stroke::new(1.0, TEXT);
-    visuals.widgets.hovered.bg_fill = Color32::from_rgb(39, 60, 92);
-    visuals.widgets.hovered.fg_stroke = Stroke::new(1.0, Color32::WHITE);
-    visuals.widgets.active.bg_fill = Color32::from_rgb(46, 74, 112);
-    visuals.widgets.active.fg_stroke = Stroke::new(1.0, Color32::WHITE);
-    ctx.set_theme(egui::ThemePreference::Dark);
+    visuals.widgets.hovered.bg_fill = Color32::from_rgb(226, 236, 249);
+    visuals.widgets.hovered.fg_stroke = Stroke::new(1.0, TEXT);
+    visuals.widgets.active.bg_fill = Color32::from_rgb(207, 225, 246);
+    visuals.widgets.active.fg_stroke = Stroke::new(1.0, TEXT);
+    visuals.widgets.inactive.bg_stroke = Stroke::new(1.0, BORDER);
+    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0, ACCENT);
+    visuals.widgets.active.bg_stroke = Stroke::new(1.0, ACCENT);
+    ctx.set_theme(egui::ThemePreference::Light);
     ctx.set_visuals(visuals);
 
     ctx.all_styles_mut(|style| {
@@ -1452,7 +1453,7 @@ fn primary_button(text: &str) -> egui::Button<'static> {
     egui::Button::new(
         RichText::new(text.to_string())
             .strong()
-            .color(Color32::from_rgb(6, 16, 28)),
+            .color(Color32::WHITE),
     )
     .fill(ACCENT)
     .corner_radius(CornerRadius::same(8))
@@ -1462,7 +1463,7 @@ fn primary_button(text: &str) -> egui::Button<'static> {
 fn secondary_button(ui: &mut egui::Ui, text: &str) -> egui::Response {
     ui.add(
         egui::Button::new(RichText::new(text.to_string()).color(TEXT))
-            .fill(Color32::from_rgb(30, 45, 70))
+            .fill(Color32::WHITE)
             .stroke(Stroke::new(1.0, BORDER))
             .corner_radius(CornerRadius::same(8))
             .min_size(Vec2::new(120.0, 32.0)),

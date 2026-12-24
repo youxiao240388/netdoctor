@@ -1,6 +1,6 @@
 [package]
 name = "netdoctor"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.88"
 description = "面向网络工程师和运维的 Windows 优先排障工具箱：可视化操作台 + CLI，分层体检、Ping、TCP、DNS、HTTPS 证书与 Markdown 报告"
